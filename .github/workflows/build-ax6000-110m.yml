@@ -41,26 +41,26 @@ jobs:
         run: |
           cp defconfig/mt7986-ax6000.config .config
           sed -i '/^CONFIG_TARGET_DEVICE_/d; /^# CONFIG_TARGET_DEVICE_/d; /CONFIG_TARGET_MULTI_PROFILE/d; /CONFIG_TARGET_PER_DEVICE_ROOTFS/d' .config
-          cat >> .config <<'EOF'
-# === Target: Redmi AX6000 / MTK U-Boot 110M layout ===
-# CONFIG_TARGET_MULTI_PROFILE is not set
-# CONFIG_TARGET_PER_DEVICE_ROOTFS is not set
-CONFIG_TARGET_mediatek=y
-CONFIG_TARGET_mediatek_filogic=y
-CONFIG_TARGET_mediatek_filogic_DEVICE_xiaomi_redmi-router-ax6000-mtkuboot=y
-
-# === LuCI / zh-cn / HTTPS ===
-CONFIG_PACKAGE_luci=y
-CONFIG_PACKAGE_luci-ssl=y
-CONFIG_PACKAGE_luci-i18n-base-zh-cn=y
-CONFIG_PACKAGE_luci-i18n-firewall-zh-cn=y
-
-# === dnsmasq-full ===
-# CONFIG_PACKAGE_dnsmasq is not set
-CONFIG_PACKAGE_dnsmasq-full=y
-CONFIG_PACKAGE_dnsmasq_full_ipset=y
-CONFIG_PACKAGE_dnsmasq_full_nftset=y
-EOF
+          printf '%s\n' \
+            '# === Target: Redmi AX6000 / MTK U-Boot 110M layout ===' \
+            '# CONFIG_TARGET_MULTI_PROFILE is not set' \
+            '# CONFIG_TARGET_PER_DEVICE_ROOTFS is not set' \
+            'CONFIG_TARGET_mediatek=y' \
+            'CONFIG_TARGET_mediatek_filogic=y' \
+            'CONFIG_TARGET_mediatek_filogic_DEVICE_xiaomi_redmi-router-ax6000-mtkuboot=y' \
+            '' \
+            '# === LuCI / zh-cn / HTTPS ===' \
+            'CONFIG_PACKAGE_luci=y' \
+            'CONFIG_PACKAGE_luci-ssl=y' \
+            'CONFIG_PACKAGE_luci-i18n-base-zh-cn=y' \
+            'CONFIG_PACKAGE_luci-i18n-firewall-zh-cn=y' \
+            '' \
+            '# === dnsmasq-full ===' \
+            '# CONFIG_PACKAGE_dnsmasq is not set' \
+            'CONFIG_PACKAGE_dnsmasq-full=y' \
+            'CONFIG_PACKAGE_dnsmasq_full_ipset=y' \
+            'CONFIG_PACKAGE_dnsmasq_full_nftset=y' \
+            >> .config
           make defconfig
           grep -E 'DEVICE_xiaomi_redmi-router-ax6000-mtkuboot|MULTI_PROFILE|dnsmasq' .config
 
