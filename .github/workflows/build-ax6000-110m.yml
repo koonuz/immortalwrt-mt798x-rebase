@@ -46,7 +46,7 @@ jobs:
         working-directory: ${{ env.BUILD_DIR }}
         run: |
           cp defconfig/mt7986-ax6000.config .config
-          sed -i '/^CONFIG_TARGET_DEVICE_/d; /^# CONFIG_TARGET_DEVICE_/d; /CONFIG_TARGET_MULTI_PROFILE/d; /CONFIG_TARGET_PER_DEVICE_ROOTFS/d; /^CONFIG_PACKAGE_ip-tiny=/d; /^# CONFIG_PACKAGE_ip-tiny is not set/d' .config
+          sed -i '/^CONFIG_TARGET_DEVICE_/d; /^# CONFIG_TARGET_DEVICE_/d; /CONFIG_TARGET_MULTI_PROFILE/d; /CONFIG_TARGET_PER_DEVICE_ROOTFS/d; /^CONFIG_PACKAGE_ip-tiny=/d; /^# CONFIG_PACKAGE_ip-tiny is not set/d; /^CONFIG_PACKAGE_luci-theme-argon=/d; /^# CONFIG_PACKAGE_luci-theme-argon is not set/d; /^CONFIG_PACKAGE_luci-theme-bootstrap-mod=/d; /^# CONFIG_PACKAGE_luci-theme-bootstrap-mod is not set/d' .config
           printf '%s\n' \
             '# === Target: Redmi AX6000 / MTK U-Boot 110M layout ===' \
             '# CONFIG_TARGET_MULTI_PROFILE is not set' \
@@ -70,9 +70,14 @@ jobs:
             '# === iproute2: ip-full instead of ip-tiny ===' \
             '# CONFIG_PACKAGE_ip-tiny is not set' \
             'CONFIG_PACKAGE_ip-full=y' \
+            '' \
+            '# === Themes: drop Argon, keep default Bootstrap ===' \
+            '# CONFIG_PACKAGE_luci-theme-argon is not set' \
+            '# CONFIG_PACKAGE_luci-theme-bootstrap-mod is not set' \
+            'CONFIG_PACKAGE_luci-theme-bootstrap=y' \
             >> .config
           make defconfig
-          grep -E 'DEVICE_xiaomi_redmi-router-ax6000-mtkuboot|MULTI_PROFILE|dnsmasq|CONFIG_PACKAGE_ip-(tiny|full)' .config
+          grep -E 'DEVICE_xiaomi_redmi-router-ax6000-mtkuboot|MULTI_PROFILE|dnsmasq|CONFIG_PACKAGE_ip-(tiny|full)|CONFIG_PACKAGE_luci-theme' .config
 
       - name: Set router LAN IP
         working-directory: ${{ env.BUILD_DIR }}
