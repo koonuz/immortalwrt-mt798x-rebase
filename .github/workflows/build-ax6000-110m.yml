@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       lan_ip:
-        description: "路由器 LAN 管理 IP（默认 192.168.6.1）"
+        description: "路由器 LAN 管理 IP（默认 192.168.5.1）"
         type: string
-        default: "192.168.6.1"
+        default: "192.168.5.1"
         required: true
 
 env:
@@ -80,9 +80,22 @@ jobs:
             '# CONFIG_PACKAGE_ca-certificates is not set' \
             'CONFIG_PACKAGE_ca-bundle=y' \
             'CONFIG_PACKAGE_curl=y' \
+            '' \
+            '# === Extra kmods (sched-bpf / veth / nft-queue) ===' \
+            'CONFIG_PACKAGE_kmod-sched-bpf=y' \
+            'CONFIG_PACKAGE_kmod-veth=y' \
+            'CONFIG_PACKAGE_kmod-nft-queue=y' \
+            '' \
+            '# === Kernel eBPF / kprobes / BTF ===' \
+            'CONFIG_KERNEL_CGROUP_BPF=y' \
+            'CONFIG_KERNEL_BPF_EVENTS=y' \
+            'CONFIG_KERNEL_KPROBES=y' \
+            'CONFIG_KERNEL_KPROBE_EVENTS=y' \
+            'CONFIG_KERNEL_DEBUG_INFO_BTF=y' \
+            'CONFIG_DWARVES=y' \
             >> .config
           make defconfig
-          grep -E 'DEVICE_xiaomi_redmi-router-ax6000-mtkuboot|MULTI_PROFILE|dnsmasq|CONFIG_PACKAGE_ip-(tiny|full)|CONFIG_PACKAGE_luci-theme|CONFIG_PACKAGE_(ca-bundle|ca-certificates|curl|libcurl)' .config
+          grep -E 'DEVICE_xiaomi_redmi-router-ax6000-mtkuboot|MULTI_PROFILE|dnsmasq|CONFIG_PACKAGE_ip-(tiny|full)|CONFIG_PACKAGE_luci-theme|CONFIG_PACKAGE_(ca-bundle|ca-certificates|curl|libcurl)|CONFIG_PACKAGE_kmod-(sched-core|sched-bpf|veth|nft-queue|nfnetlink-queue)|CONFIG_(DWARVES|KERNEL_(CGROUP_BPF|BPF_EVENTS|KPROBES|KPROBE_EVENTS|DEBUG_INFO_BTF))' .config
 
       - name: Set router LAN IP
         working-directory: ${{ env.BUILD_DIR }}
